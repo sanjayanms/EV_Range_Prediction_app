@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EV Range Predictor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            max-width: 900px;
+        }
+        label {
+            font-size: 14px;
+        }
+        input, select {
+            padding: 6px;
+            width: 100%;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px;
+            grid-column: span 2;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Electric Vehicle Range Predictor</h2>
+
+<form id="evForm">
+
+    <div>
+        <label>Top Speed (km/h)</label>
+        <input type="number" name="top_speed_kmh" required>
+    </div>
+
+    <div>
+        <label>Battery Capacity (kWh)</label>
+        <input type="number" step="any" name="battery_capacity_kWh" required>
+    </div>
+
+    <div>
+        <label>Torque (Nm)</label>
+        <input type="number" name="torque_nm" required>
+    </div>
+
+    <div>
+        <label>Efficiency (Wh/km)</label>
+        <input type="number" name="efficiency_wh_per_km" required>
+    </div>
+
+    <div>
+        <label>Acceleration 0-100 (s)</label>
+        <input type="number" step="0.1" name="acceleration_0_100_s" required>
+    </div>
+
+    <div>
+        <label>Fast Charging Power (kW DC)</label>
+        <input type="number" name="fast_charging_power_kw_dc" required>
+    </div>
+
+    <div>
+        <label>Towing Capacity (kg)</label>
+        <input type="number" name="towing_capacity_kg" required>
+    </div>
+
+    <div>
+        <label>Cargo Volume (L)</label>
+        <input type="number" name="cargo_volume_l" required>
+    </div>
+
+    <div>
+        <label>Seats</label>
+        <input type="number" name="seats" required>
+    </div>
+
+    <!-- Drivetrain Dropdown -->
+    <div>
+        <label>Drivetrain</label>
+        <select name="drivetrain" required>
+            <option value="AWD">AWD</option>
+            <option value="FWD">FWD</option>
+            <option value="RWD">RWD</option>
+        </select>
+    </div>
+
+    <!-- Segment Dropdown -->
+    <div>
+        <label>Segment</label>
+        <select name="segment" required>
+            <option value="A - Mini">A - Mini</option>
+            <option value="B - Compact">B - Compact</option>
+            <option value="C - Medium">C - Medium</option>
+            <option value="D - Large">D - Large</option>
+            <option value="E - Executive">E - Executive</option>
+            <option value="F - Luxury">F - Luxury</option>
+            <option value="G - Sports">G - Sports</option>
+            <option value="I - Luxury">I - Luxury</option>
+            <option value="JA - Mini">JA - Mini</option>
+            <option value="JB - Compact">JB - Compact</option>
+            <option value="JC - Medium">JC - Medium</option>
+            <option value="JD - Large">JD - Large</option>
+            <option value="JE - Executive">JE - Executive</option>
+            <option value="JF - Luxury">JF - Luxury</option>
+            <option value="N - Passenger Van">N - Passenger Van</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Length (mm)</label>
+        <input type="number" name="length_mm" required>
+    </div>
+
+    <div>
+        <label>Width (mm)</label>
+        <input type="number" name="width_mm" required>
+    </div>
+
+    <div>
+        <label>Height (mm)</label>
+        <input type="number" name="height_mm" required>
+    </div>
+
+    <!-- Car Body Type Dropdown -->
+    <div>
+        <label>Car Body Type</label>
+        <select name="car_body_type" required>
+            <option value="Cabriolet">Cabriolet</option>
+            <option value="Coupe">Coupe</option>
+            <option value="Hatchback">Hatchback</option>
+            <option value="Liftback Sedan">Liftback Sedan</option>
+            <option value="SUV">SUV</option>
+            <option value="Sedan">Sedan</option>
+            <option value="Small Passenger Van">Small Passenger Van</option>
+            <option value="Station/Estate">Station/Estate</option>
+        </select>
+    </div>
+
+    <button type="submit">Predict Range</button>
+</form>
+
+<div id="result"></div>
+
+<script>
+document.getElementById("evForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const data = {};
+
+    formData.forEach((value, key) => {
+        if (!isNaN(value) && value !== "") {
+            data[key] = Number(value);
+        } else {
+            data[key] = value;
+        }
+    });
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        document.getElementById("result").innerText =
+            "Predicted Range: " + result.range_km + " km";
+
+    } catch (error) {
+        console.error(error);
+        document.getElementById("result").innerText =
+            "Error occurred while predicting.";
+    }
+});
+</script>
+
+</body>
+</html>
